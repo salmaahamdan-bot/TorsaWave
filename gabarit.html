@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8">
+<title>TorsaWave</title>
+<meta name="claude:search" content="TorsaWave, simulateur interactif d'une torsade de guide d'ondes rectangulaire qui fait tourner la polarisation. On règle guide, fréquence, longueur et angle ; la page montre un guide en cuivre en 3D avec le champ électrique animé, les paramètres S, les études de longueur et d'angle et une optimisation. Outil hyperfréquences, waveguide twist simulator.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2212%22%20fill%3D%22%231b1d20%22/%3E%3Cg%20fill%3D%22none%22%3E%3Crect%20x%3D%228%22%20y%3D%2220%22%20width%3D%2248%22%20height%3D%2224%22%20rx%3D%222%22%20transform%3D%22rotate%280%2032%2032%29%22%20stroke%3D%22%238a4a26%22%20stroke-width%3D%223%22/%3E%3Crect%20x%3D%228%22%20y%3D%2220%22%20width%3D%2248%22%20height%3D%2224%22%20rx%3D%222%22%20transform%3D%22rotate%28-30%2032%2032%29%22%20stroke%3D%22%23b05a2a%22%20stroke-width%3D%223%22/%3E%3Crect%20x%3D%228%22%20y%3D%2220%22%20width%3D%2248%22%20height%3D%2224%22%20rx%3D%222%22%20transform%3D%22rotate%28-60%2032%2032%29%22%20stroke%3D%22%23d9692a%22%20stroke-width%3D%223%22/%3E%3Crect%20x%3D%228%22%20y%3D%2220%22%20width%3D%2248%22%20height%3D%2224%22%20rx%3D%222%22%20transform%3D%22rotate%28-90%2032%2032%29%22%20stroke%3D%22%23ffb58a%22%20stroke-width%3D%224%22/%3E%3Cpath%20d%3D%22M45%2032H22%22%20stroke%3D%22%238feaf7%22%20stroke-width%3D%224.5%22/%3E%3C/g%3E%3Cpath%20d%3D%22M23%2024.5%2013.5%2032%2023%2039.5z%22%20fill%3D%22%238feaf7%22/%3E%3C/svg%3E">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#141618);--ink:light-dark(#17191c,#eceeef);--mut:light-dark(#5b6268,#a3abb1);--plane:light-dark(#f1f2f2,#1e2124);--line:light-dark(#d9dcde,#34393d);--cu:light-dark(#c2571a,#d9692a);--pe:light-dark(#007f9e,#1f9db3);--ok:light-dark(#176b3a,#6fcf97);--ko:light-dark(#b3261e,#ff8a80);--field:light-dark(#fff,#141618)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Archivo,"Segoe UI",system-ui,sans-serif;overflow-x:clip}
+h1,h2,p{margin:0}h2{font-size:20px;font-weight:600;line-height:1.25}
+.note{color:var(--mut);font-size:14.5px;max-width:68ch}
+button,select,input{font:inherit;color:inherit}
+button,select{min-height:44px;border:1px solid var(--line);background:var(--field);border-radius:4px;padding:0 14px;cursor:pointer}
+button:hover{border-color:var(--ink)}
+:focus-visible{outline:3px solid var(--pe);outline-offset:2px}
+.pri{background:var(--cu);border-color:var(--cu);color:#fff;font-weight:600}
+@media(prefers-color-scheme:dark){.pri{color:#17120e}}:root[data-theme=dark] .pri{color:#17120e}:root[data-theme=light] .pri{color:#fff}
+header{background:#1b1d20;color:#eceeef;padding:16px max(20px,2vw) 0}
+.top{display:flex;flex-wrap:wrap;gap:12px 16px;align-items:center}
+.logo{flex:none;width:64px;height:64px}.nom{flex:1 1 220px}
+.equipe{display:flex;align-items:center;gap:12px;font-weight:600;line-height:1.3}.equipe svg{flex:none;width:44px;height:39px}
+h1{font-size:clamp(24px,2.6vw,34px);font-weight:700;line-height:1.1}
+.top p{color:#b4babf;font-size:15px}
+nav{display:flex;gap:4px;overflow-x:auto;margin-top:12px}
+nav button{flex:none;background:none;border:0;border-bottom:3px solid transparent;border-radius:0;color:#b4babf;padding:0 14px}
+nav button[aria-selected=true]{color:#fff;border-color:#d9692a;font-weight:600}
+main{display:grid;grid-template-columns:310px minmax(0,1fr)}
+aside{background:var(--plane);padding:20px}
+aside>div{position:sticky;top:16px;display:grid;gap:16px}
+.r label,.f label{font-size:14.5px;font-weight:500}
+.r{display:grid;grid-template-columns:1fr 104px;gap:2px 10px;align-items:center}
+.r input[type=range]{grid-column:1/-1;width:100%;height:28px;margin:0;accent-color:var(--cu)}
+.n{display:flex;align-items:center;background:var(--field);border:1px solid var(--line);border-radius:4px;padding-right:8px;font-size:14px;color:var(--mut)}
+.n input{width:100%;border:0;background:none;min-height:40px;padding:0 4px 0 8px;font-size:16px;color:var(--ink);text-align:right;font-variant-numeric:tabular-nums;appearance:textfield;-moz-appearance:textfield}
+.n input::-webkit-inner-spin-button{display:none}
+.f{display:grid;gap:4px}.f select{width:100%;font-size:16px}
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#kpi{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));border-bottom:1px solid var(--line)}
+#kpi div{padding:14px 20px;border-right:1px solid var(--line)}#kpi div:last-child{border:0}
+#kpi span{display:block;font-size:14px;color:var(--mut)}
+#kpi b{font-size:clamp(20px,2vw,28px);font-weight:600;line-height:1.2;white-space:nowrap;font-variant-numeric:tabular-nums}
+#etat{padding:10px 20px;font-weight:500;border-bottom:1px solid var(--line)}
+#etat.ok{color:var(--ok)}#etat.ko{color:var(--ko)}
+.scene{position:relative;background:#1b1d20;color:#eceeef}
+#g3{display:block;width:100%;height:clamp(300px,48vh,520px);cursor:grab;touch-action:pan-y}
+.cmd{display:grid;grid-template-columns:auto 1fr 1fr;gap:8px 20px;align-items:center;padding:8px 20px 14px}
+.cmd button{background:#d9692a;border:0;color:#17120e;font-weight:600;min-width:104px}
+.cmd label{font-size:14px;color:#c8cdd1;display:grid}.cmd input{width:100%;height:26px;margin:0;accent-color:#d9692a}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:28px 32px;padding:24px 20px 40px}
+.grid>*{display:flex;flex-direction:column;gap:6px}.w{grid-column:1/-1}
+#sec{width:100%;aspect-ratio:1.25;display:block}
+svg{display:block;width:100%;overflow:visible;font-size:13px}svg text{fill:var(--mut);font-family:inherit}
+.leg{display:flex;flex-wrap:wrap;gap:4px 18px;font-size:14px}.leg i{display:inline-block;width:22px;border-top:3px solid;margin-right:7px;vertical-align:middle}
+.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums;font-size:15px}
+th,td{text-align:left;padding:9px 12px 9px 0;border-bottom:1px solid var(--line)}th{font-weight:600}
+.row{display:flex;flex-direction:row;flex-wrap:wrap;gap:10px;align-items:center}
+.opt{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px 24px;align-items:end}
+.eq{font:italic 19px/1.7 Cambria,"Times New Roman",serif;overflow-x:auto;white-space:nowrap;padding:6px 0}
+#tip{position:fixed;pointer-events:none;background:#1b1d20;color:#fff;font-size:14px;padding:6px 10px;border-radius:4px;display:none;z-index:9;white-space:nowrap}
+ul{margin:0;padding-left:20px;max-width:72ch}li{margin:6px 0}[hidden]{display:none!important}
+.big{font-size:30px;font-weight:700;line-height:1.15}
+@media(max-width:980px){main{grid-template-columns:1fr}aside>div{position:static;grid-template-columns:1fr 1fr}#kpi{grid-template-columns:repeat(3,minmax(0,1fr))}#kpi div{padding:10px 16px}}
+@media(max-width:640px){aside>div,.grid,.opt{grid-template-columns:minmax(0,1fr)}#kpi{grid-template-columns:1fr 1fr}.cmd{grid-template-columns:1fr}aside{order:2}}
+</style></head><body>
+<header><div class="top"><svg class="logo" viewBox="0 0 64 64" role="img" aria-label="Logo TorsaWave"><g fill="none"><rect x="8" y="20" width="48" height="24" rx="2" transform="rotate(0 32 32)" stroke="#8a4a26" stroke-width="3"/><rect x="8" y="20" width="48" height="24" rx="2" transform="rotate(-30 32 32)" stroke="#b05a2a" stroke-width="3"/><rect x="8" y="20" width="48" height="24" rx="2" transform="rotate(-60 32 32)" stroke="#d9692a" stroke-width="3"/><rect x="8" y="20" width="48" height="24" rx="2" transform="rotate(-90 32 32)" stroke="#ffb58a" stroke-width="4"/><path d="M45 32H22" stroke="#8feaf7" stroke-width="4.5"/></g><path d="M23 24.5 13.5 32 23 39.5z" fill="#8feaf7"/></svg>
+<div class="nom"><h1>TorsaWave</h1><p>Rotation de polarisation par torsade de guide d'ondes</p></div>
+<div class="equipe"><svg viewBox="0 0 64 56" aria-hidden="true"><circle cx="44" cy="18" r="8" fill="#d9692a"/><path d="M34 50c0-12 4-19 11-19s13 7 13 19z" fill="#d9692a"/><circle cx="24" cy="14" r="10" fill="#fff"/><path d="M5 50c0-14 8-22 19-22s19 8 19 22z" fill="#fff"/></svg><span>Salma Hamdan &amp;<br>Ferdaous Daoud</span></div></div>
+<nav role="tablist" id="nav"></nav></header>
+<main>
+<aside><div>
+<div class="f"><label for="guide">Guide</label><select id="guide"></select></div>
+<div class="duo" id="perso" hidden><div class="f"><label for="a">a (mm)</label><span class="n"><input id="a" type="number" min="8" max="60" step="0.01"></span></div>
+<div class="f"><label for="b">b (mm)</label><span class="n"><input id="b" type="number" min="3" max="50" step="0.01"></span></div></div>
+<div class="r" data-k="f" data-u="GHz" data-s="0.01">Fréquence</div>
+<div class="r" data-k="L" data-u="mm" data-s="0.1">Longueur L</div>
+<div class="r" data-k="th" data-u="°" data-s="1">Angle de rotation θ</div>
+<div class="f"><label for="type">Loi de torsion</label><select id="type"><option value="uniforme">Uniforme</option><option value="trapeze">Adoucie (rampes de 30 %)</option><option value="cosinus">Cosinus surélevé</option></select></div>
+<div class="r" data-k="cible" data-u="dB" data-s="1">Objectif |S₁₁|</div>
+<div class="f"><label for="mat">Parois</label><select id="mat"><option value="0">Conducteur parfait</option><option value="5.8e7">Cuivre</option><option value="3.5e7">Aluminium</option><option value="1.5e7">Laiton</option></select></div>
+<div class="duo"><button id="annuler">Annuler</button><button id="raz">Réinitialiser</button></div>
+</div></aside>
+<div>
+<div id="kpi" aria-live="polite"></div><p id="etat"></p>
+<section id="v-champ">
+<div class="scene"><canvas id="g3" role="img" aria-label="Guide torsadé en trois dimensions avec le champ électrique sur l'axe"></canvas>
+<div class="cmd"><button id="jouer">Pause</button><label>Phase temporelle <span id="wt-t"></span><input id="wt" type="range" min="0" max="360" step="1"></label><label>Plan de coupe <span id="zc-t"></span><input id="zc" type="range" min="-0.15" max="1.15" step="0.01"></label></div></div>
+<div class="grid"><div><h2>Champ dans le plan de coupe</h2><p class="note">Direction et amplitude de E au passage de la crête de l'onde.</p><canvas id="sec" role="img" aria-label="Champ électrique dans la section"></canvas></div>
+<div><h2>Orientation du champ</h2><div class="leg" id="l-ori"></div><svg id="c-ori" height="220"></svg><h2>Ellipticité</h2><p class="note">Le champ est légèrement elliptique dans la torsade, puis redevient rectiligne.</p><svg id="c-ell" height="170"></svg></div></div>
+</section>
+<section id="v-freq" hidden><div class="grid"><div class="w"><h2>Réflexion en fonction de la fréquence</h2><svg id="c-s11" height="340"></svg></div>
+<div><h2>Transmission |S₂₁|</h2><svg id="c-s21" height="240"></svg></div><div><h2>Phase de S₂₁</h2><svg id="c-ph" height="240"></svg></div>
+<div class="w"><h2 id="t-mat"></h2><div class="scroll"><table id="mats"></table></div><p class="note">Chaque port est référé à l'orientation de son propre guide.</p><div class="row"><button id="csv">Copier les données CSV</button><button id="s2p">Copier le fichier Touchstone .s2p</button><span id="cop" class="note" role="status"></span></div></div></div></section>
+<section id="v-etude" hidden><div class="grid"><div class="w"><h2>Influence de la longueur</h2><p class="note">Les traits verticaux fins marquent les multiples de λg/2 : les vrais minima sont légèrement décalés par les modes évanescents des jonctions. Cliquez sur la courbe pour choisir L.</p><svg id="c-L" height="340"></svg></div>
+<div><h2>Influence de l'angle</h2><p class="note">Cliquez sur la courbe pour choisir θ.</p><svg id="c-th" height="280"></svg></div>
+<div><h2>Puissance de sortie par polarisation</h2><div class="leg" id="l-pol"></div><svg id="c-pol" height="280"></svg></div>
+<div class="w"><h2>Carte longueur × angle</h2><p class="note">Torsion uniforme. Teinte foncée : forte réflexion. Cliquez pour choisir un point.</p><canvas id="carte" style="width:100%;height:300px;cursor:crosshair" role="img" aria-label="Carte de S11 selon la longueur et l'angle"></canvas></div></div></section>
+<section id="v-modes" hidden><div class="grid"><div class="w"><h2>Guide droit à la fréquence choisie</h2><div class="scroll"><table id="gd"></table></div></div>
+<div><h2>Modes du guide</h2><div class="scroll"><table id="tm"></table></div><p class="note">Par symétrie, seuls les modes tels que m + n est impair sont couplés au TE₁₀.</p></div>
+<div><h2>Modes excités dans la torsade</h2><div class="leg" id="l-mod"></div><svg id="c-mod" height="280"></svg></div>
+<div><h2>Longueur d'onde guidée</h2><svg id="c-lg" height="230"></svg></div><div><h2>Impédance du mode TE₁₀</h2><svg id="c-z" height="230"></svg></div></div></section>
+<section id="v-opt" hidden><div class="grid"><div class="w"><h2>Trouver la torsade la plus courte</h2><div class="opt"><div class="f"><label for="bo">Bande à respecter</label><select id="bo"><option value="b">Bande usuelle complète</option><option value="5">Fréquence choisie ± 5 %</option><option value="0">Fréquence choisie seule</option></select></div>
+<div class="r" data-k="pm" data-u="°" data-s="1">Inclinaison maximale des arêtes</div><button id="go" class="pri">Lancer l'optimisation</button></div><p class="note">L'inclinaison des arêtes traduit la difficulté de fabrication. La limite de 30° est une hypothèse de travail.</p></div>
+<div class="w"><p id="ores" class="big" role="status"></p><svg id="c-opt" height="300"></svg></div><div class="w"><div class="scroll"><table id="to"></table></div><div class="row"><button id="appl" hidden>Appliquer cette longueur</button></div></div></div></section>
+<section id="v-modele" hidden><div class="grid"><div class="w"><h2>Principe du calcul</h2><p class="note">Dans le repère (u, v, z) qui tourne avec la section, le guide torsadé redevient droit. Le taux de torsion p = dφ/dz n'ajoute aux équations de Maxwell qu'un couplage entre les modes TE et TM du guide droit.</p>
+<div class="eq">d<b>V</b>/dz = −<b>Z</b>ₛ <b>I</b> + p <b>C</b> <b>V</b><br>d<b>I</b>/dz = −<b>Y</b>ₛ <b>V</b> − p <b>C</b>ᵀ <b>I</b><br>C<sub>mn</sub> = ∫ (∇·<b>e</b><sub>m</sub>)(<b>α</b>·<b>e</b><sub>n</sub>) dS − ∫ <b>e</b><sub>m</sub>·(<b>ẑ</b>×<b>α</b>) (∇×<b>e</b><sub>n</sub>)<sub>z</sub> dS,  <b>α</b> = (v, −u)</div>
+<p class="note"><b>V</b> et <b>I</b> sont continus aux deux jonctions, ce qui donne directement la matrice S. Le calcul retient 48 modes en torsion uniforme et 24 pour les autres lois.</p></div>
+<div class="w"><h2>Validité</h2><ul><li>Comparé à un calcul par éléments finis 3D, |S₁₁| est donné à environ 1 dB près, plutôt optimiste. Gardez au moins 1 dB de marge.</li><li>Les fréquences sont limitées à la bande monomode du guide.</li><li>La section est supposée rester rectangulaire. Brides et tolérances ajoutent leurs réflexions : sous −45 dB environ, les valeurs sont théoriques.</li><li>Les pertes sont celles du TE₁₀ en guide droit, sans rugosité.</li></ul></div></div></section>
+</div></main><div id="tip"></div>
+<script>
+/*MOTEUR*/
+</script>
+<script>{
+const M = moteur(), $ = i => document.getElementById(i), RAD = Math.PI / 180;
+const GUIDES = { 'WR-137': [34.85, 15.8, 5.85, 8.2], 'WR-112': [28.5, 12.62, 7.05, 10], 'WR-90': [22.86, 10.16, 8.2, 12.4], 'WR-75': [19.05, 9.525, 10, 15], 'WR-62': [15.8, 7.9, 12.4, 18], 'WR-42': [10.668, 4.318, 18, 26.5] };
+const DEF = { guide: 'WR-90', a: 22.86, b: 10.16, f: 10, L: 43.1, th: 90, type: 'uniforme', cible: -20, mat: '0', bo: 'b', pm: 30 };
+const VUES = [['champ', 'Champ électrique'], ['freq', 'Paramètres S'], ['etude', 'Longueur et angle'], ['modes', 'Modes'], ['opt', 'Optimisation'], ['modele', 'Modèle']];
+let E = { ...DEF }, vue = 'champ', passe = [], P = null, D = {}, wt = 0, zc = .5, joue = !matchMedia('(prefers-reduced-motion:reduce)').matches, az = -.62, el = .42;
+const fr = (x, n = 1) => Number(x).toFixed(n).replace('.', ',').replace('-', '−');
+const db = x => x < -60 ? '< −60 dB' : fr(x) + ' dB';
+const css = k => getComputedStyle($('coul-' + k)).color;
+for (const k of ['cu', 'pe', 'ink', 'mut', 'bg']) { const s = document.createElement('span'); s.id = 'coul-' + k; s.style.cssText = `color:var(--${k});display:none`; document.body.append(s); }
+
+/* --- calculs dans un worker ; seule la dernière demande de chaque type est traitée --- */
+function service(M, q) {
+  const { o, k } = q, S = (o2, f) => M.resoudre(o2, f);
+  if (k === 'pt') return M.resoudre(o, q.f, { acces: q.acces });
+  if (k === 'freq') return q.x.map(f => S(o, f));
+  if (k === 'L') return q.x.map(L => M.dB(S({ ...o, L }, q.f).s11));
+  if (k === 'th') return q.x.map(th => M.dB(S({ ...o, th }, q.f).s11));
+  if (k === 'carte') return q.y.map(th => q.x.map(L => M.dB(S({ ...o, L, th, type: 'uniforme', nb: 12 }, q.f).s11)));
+  if (k === 'opt') { const r = M.optimiser(o, q); if (r.sol) { const n = { ...o, L: r.sol }; r.f0 = M.dB(S(n, q.f).s11); r.pire = M.pire(n, q.bande); } return r; }
+}
+let W = null, occupe = false, enCours = null; const file = new Map();
+try { W = new Worker(URL.createObjectURL(new Blob([`${moteur};${service};const M=moteur();onmessage=e=>postMessage([e.data,service(M,e.data)])`], { type: 'text/javascript' })));
+  W.onerror = () => { W = null; occupe = false; suite(); };
+  W.onmessage = e => { occupe = false; recu(enCours, e.data[1]); suite(); };
+} catch { W = null; }
+const demander = q => { file.delete(q.k); file.set(q.k, q); suite(); };
+function suite() {
+  if (occupe || !file.size) return;
+  const k = file.has('pt') ? 'pt' : file.keys().next().value, q = file.get(k); file.delete(k); occupe = true;
+  // les balayages partent par lots : un nouveau réglage n'attend jamais la fin d'un long calcul
+  const axe = q.k === 'carte' ? 'y' : 'x', n = { freq: 8, L: 16, th: 16, carte: 1 }[k];
+  q.fait ||= [];
+  const lot = n ? { ...q, fait: null, [axe]: q[axe].slice(q.fait.length, q.fait.length + n) } : q;
+  enCours = q;
+  if (W) W.postMessage(lot); else setTimeout(() => { const r = service(M, lot); occupe = false; recu(q, r); suite(); });
+}
+const cle = () => JSON.stringify([E.a, E.b, E.f, E.L, E.th, E.type, E.mat]);
+function recu(q, r) {
+  if (q.cle !== cle() && q.k !== 'opt') return;
+  if (Array.isArray(r)) {
+    q.fait.push(...r); r = q.fait;
+    if (r.length < q[q.k === 'carte' ? 'y' : 'x'].length) { if (!file.has(q.k) && (vue === 'etude' || q.k === 'freq')) file.set(q.k, q); return; }
+  }
+  D[q.k] = { ...q, r };
+  if (q.k === 'pt') { P = { ...r, o: q.o }; champPret(); }
+  if (q.k === 'freq' && vue !== 'opt') tracerFreq();
+  if (q.k === 'freq') kpi();
+  if (q.k === 'L' || q.k === 'th') tracerEtude();
+  if (q.k === 'carte') tracerCarte();
+  if (q.k === 'opt') tracerOpt();
+}
+const obj = () => ({ a: E.a / 1e3, b: E.b / 1e3, L: E.L / 1e3, th: E.th * RAD, type: E.type, r: .3, nb: E.type === 'uniforme' ? 48 : 24, sigma: +E.mat || null });
+const G = () => M.guide(E.f * 1e9, E.a / 1e3, E.b / 1e3);
+const fc2 = () => Math.min(M.coupure(2, 0, E.a / 1e3, E.b / 1e3), M.coupure(0, 1, E.a / 1e3, E.b / 1e3)) / 1e9;
+const bande = () => { if (GUIDES[E.guide]) return GUIDES[E.guide].slice(2); const c = G().fc / 1e9; return [1.25 * c, Math.min(1.89 * c, .97 * fc2())]; };
+function lancer() {
+  const o = obj(), f = E.f * 1e9, c = cle(), lg = G().lg, [f1, f2] = bande(), u = E.type === 'uniforme';
+  demander({ k: 'pt', cle: c, o, f, acces: .55 * lg });
+  demander({ k: 'freq', cle: c, o, x: M.lin(f1, f2, u ? 71 : 41).map(x => x * 1e9) });
+  file.delete('L'); file.delete('th'); file.delete('carte');
+  if (vue === 'etude') {
+    demander({ k: 'L', cle: c, o: { ...o, nb: u ? 32 : 16, sigma: null }, f, x: M.lin(.008, Math.max(3.1 * lg, 1.1 * o.L), u ? 170 : 70) });
+    demander({ k: 'th', cle: c, o: { ...o, nb: u ? 32 : 16, sigma: null }, f, x: M.lin(2, 180, u ? 60 : 30).map(x => x * RAD) });
+    demander({ k: 'carte', cle: c, o, f, x: M.lin(.01, Math.max(2.7 * lg, 1.05 * o.L), 84), y: M.lin(5, 180, 18).map(x => x * RAD) });
+  }
+}
+
+/* --- réglages --- */
+const bornes = k => k === 'f' ? [Math.ceil(G().fc / 1e7 * 1.08) / 100, Math.floor(fc2() * 97) / 100] : { L: [8, 200], th: [0, 180], cible: [-60, -10], pm: [10, 60] }[k];
+document.querySelectorAll('.r').forEach(d => {
+  const { k, u, s } = d.dataset, t = d.textContent;
+  d.innerHTML = `<label for="${k}">${t}</label><span class="n"><input id="${k}" type="number" step="${s}">${u}</span><input id="${k}-c" type="range" step="${s}" aria-label="${t}">`;
+  $(k).onchange = e => regler(k, +e.target.value); $(k + '-c').oninput = e => regler(k, +e.target.value);
+});
+$('guide').innerHTML = [...Object.keys(GUIDES), 'Personnalisé'].map(g => `<option>${g}</option>`).join('');
+$('nav').innerHTML = VUES.map(([k, t]) => `<button role="tab" id="n-${k}" data-v="${k}">${t}</button>`).join('');
+let dernier = '', heure = 0;
+function regler(k, v) {
+  if (typeof DEF[k] === 'number' && !Number.isFinite(v)) return afficher();
+  if (k !== dernier || Date.now() - heure > 900) { passe.push({ ...E }); if (passe.length > 60) passe.shift(); }
+  dernier = k; heure = Date.now(); E[k] = v;
+  if (k === 'guide' && GUIDES[v]) { const [a, b, x, y] = GUIDES[v]; Object.assign(E, { a, b, f: v === 'WR-90' ? 10 : +((x + y) / 2).toFixed(2) }); }
+  maj();
+}
+function afficher() {
+  E.a = Math.min(60, Math.max(8, E.a)); E.b = Math.min(.9 * E.a, Math.max(3, E.b));
+  for (const k of ['f', 'L', 'th', 'cible', 'pm']) {
+    const [m, x] = bornes(k); E[k] = Math.min(x, Math.max(m, E[k]));
+    for (const i of [$(k), $(k + '-c')]) { i.min = m; i.max = x; if (document.activeElement !== i || +i.value !== E[k]) i.value = E[k]; }
+  }
+  for (const k of ['guide', 'a', 'b', 'type', 'mat', 'bo']) $(k).value = E[k];
+  $('perso').hidden = E.guide !== 'Personnalisé'; $('annuler').disabled = !passe.length;
+}
+const etatJ = () => ({ E, vue });
+function maj() { afficher(); lancer(); kpi(); tracer(); try { localStorage.torsade = JSON.stringify(etatJ()); } catch { } }
+for (const k of ['guide', 'type', 'mat', 'bo']) $(k).onchange = e => regler(k, e.target.value);
+for (const k of ['a', 'b']) $(k).onchange = e => regler(k, +e.target.value);
+$('annuler').onclick = () => { E = passe.pop() || E; dernier = ''; maj(); };
+$('raz').onclick = () => { passe.push({ ...E }); E = { ...DEF }; maj(); };
+$('nav').onclick = e => { const v = e.target.dataset.v; if (v) { vue = v; aller(); lancer(); } };
+$('nav').onkeydown = e => { const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (!d) return; const i = VUES.findIndex(v => v[0] === vue); vue = VUES[(i + d + VUES.length) % VUES.length][0]; aller(); lancer(); $('n-' + vue).focus(); };
+function aller() {
+  for (const [k] of VUES) { $('v-' + k).hidden = k !== vue; const n = $('n-' + k); n.setAttribute('aria-selected', k === vue); n.tabIndex = k === vue ? 0 : -1; }
+  tracer(); try { localStorage.torsade = JSON.stringify(etatJ()); } catch { }
+}
+
+/* --- indicateurs --- */
+const pireBande = () => D.freq?.cle === cle() ? Math.max(...D.freq.r.map(x => M.dB(x.s11))) : null;
+const arete = () => M.pente(E.a / 1e3, E.b / 1e3, M.crete(E.type, .3) * E.th * RAD / E.L * 1e3) / RAD;
+function kpi() {
+  if (!P || D.pt.cle !== cle()) return;
+  const r = Math.hypot(P.s11.r, P.s11.i), d = M.dB(P.s11), p = pireBande(), n = ORI ? ORI.pol[ORI.pol.length - 1] : E.th;
+  $('kpi').innerHTML = [['|S₁₁| à ' + fr(E.f, 2) + ' GHz', db(d)], ['Pire |S₁₁| sur la bande', p === null ? '…' : db(p)], ["Pertes d'insertion", fr(Math.max(0, -M.dB(P.s21)), 4) + ' dB'], ['TOS', fr((1 + r) / (1 - r), 3)], ['Rotation du champ', fr(n) + '°']].map(([a, b]) => `<div><span>${a}</span><b>${b}</b></div>`).join('');
+  const ok = d <= E.cible, ar = arete(); $('etat').className = ok ? 'ok' : 'ko';
+  $('etat').textContent = (ok ? `✓ Objectif de ${fr(E.cible, 0)} dB atteint à ${fr(E.f, 2)} GHz` + (p === null ? '.' : p <= E.cible ? ' et sur toute la bande.' : ', mais pas sur toute la bande.') : `✕ Objectif de ${fr(E.cible, 0)} dB non atteint : allongez la torsade ou lancez une optimisation.`) + (ar > 45 ? ` Torsion très serrée : arêtes inclinées de ${fr(ar, 0)}°.` : '');
+}
+
+/* --- champ : orientation, scène 3D, coupe --- */
+let ORI = null;
+function auCentre(q) { let ur = 0, ui = 0, vr = 0, vi = 0; P.modes.forEach((m, i) => { const c = M.champ(m, 0, 0, P.o.a, P.o.b); ur += c[0] * q.r[i]; ui += c[0] * q.i[i]; vr += c[1] * q.r[i]; vi += c[1] * q.i[i]; }); return [ur, ui, vr, vi]; }
+function champPret() {
+  const pol = [], ell = [], axe = []; let mx = 0;
+  for (const q of P.champ) {
+    const [ur, ui, vr, vi] = auCentre(q), u2 = ur * ur + ui * ui, v2 = vr * vr + vi * vi;
+    pol.push(q.phi / RAD + .5 * Math.atan2(-2 * (ur * vr + ui * vi), v2 - u2) / RAD);
+    ell.push(.5 * Math.asin(Math.max(-1, Math.min(1, 2 * (ui * vr - ur * vi) / (u2 + v2)))) / RAD);
+    const c = Math.cos(q.phi), s = Math.sin(q.phi);
+    axe.push([q.z * 1e3, ur * c - vr * s, ui * c - vi * s, ur * s + vr * c, ui * s + vi * c]); mx = Math.max(mx, Math.sqrt(u2 + v2));
+  }
+  ORI = { pol, ell, axe, mx }; kpi(); if (vue === 'champ') tracer(); if (vue === 'modes') tracerModes(); if (vue === 'freq') matrice();
+}
+function toile(c) { const r = devicePixelRatio || 1, w = c.clientWidth, h = c.clientHeight; if (c.width !== Math.round(w * r) || c.height !== Math.round(h * r)) { c.width = Math.round(w * r); c.height = Math.round(h * r); } const x = c.getContext('2d'); x.setTransform(r, 0, 0, r, 0, 0); x.clearRect(0, 0, w, h); return [x, w, h]; }
+function scene() {
+  if (!ORI) return;
+  const [x, w, h] = toile($('g3')), o = P.o, L = o.L * 1e3, a = o.a * 1e3, b = o.b * 1e3, ac = -P.champ[0].z * 1e3, tot = L + 2 * ac;
+  // z est raccourci si la torsade est très longue
+  const kz = Math.min(1, 4.2 * a / tot), ca = Math.cos(az), sa = Math.sin(az), ce = Math.cos(el), se = Math.sin(el), dist = 7 * a;
+  const larg = tot * kz * Math.abs(ca) + a * 1.3 * Math.abs(sa), ech = Math.min(w * .84 / larg, h / (a * 1.75 + tot * kz * Math.abs(sa) * se * .8));
+  const pr = (X, Y, Z) => { const z = (Z - L / 2) * kz, p = z * ca - X * sa, q = z * sa + X * ca, y = Y * ce - q * se, d = Y * se + q * ce, k = dist / (dist - d); return [w / 2 + p * ech * k, h * .5 - y * ech * k, d]; };
+  const phi = Z => o.th * M.loi(Z / L, o.type, .3), coin = (u, v, Z) => { const f = phi(Z), c = Math.cos(f), s = Math.sin(f); return pr(u * c - v * s, u * s + v * c, Z); };
+  const N = 64, K = [[a / 2, b / 2], [-a / 2, b / 2], [-a / 2, -b / 2], [a / 2, -b / 2]], faces = [];
+  const Zs = M.lin(-ac, L + ac, N + 1), an = Zs.map(Z => K.map(([u, v]) => coin(u, v, Z)));
+  for (let i = 0; i < N; i++) for (let j = 0; j < 4; j++) {
+    const q = [an[i][j], an[i][(j + 1) % 4], an[i + 1][(j + 1) % 4], an[i + 1][j]], f = phi((Zs[i] + Zs[i + 1]) / 2) + [90, 180, 270, 0][j] * RAD;
+    const aire = (q[1][0] - q[0][0]) * (q[3][1] - q[0][1]) - (q[1][1] - q[0][1]) * (q[3][0] - q[0][0]);
+    faces.push({ q, d: (q[0][2] + q[2][2]) / 2, av: aire, l: .5 + .5 * Math.sin(f + .5), t: Zs[i] >= -1e-6 && Zs[i + 1] <= L + 1e-6 });
+  }
+  const poly = (q, c) => { x.beginPath(); q.forEach((p, i) => i ? x.lineTo(p[0], p[1]) : x.moveTo(p[0], p[1])); x.closePath(); x.fillStyle = c; x.fill(); };
+  // léger recouvrement des facettes : évite les filets d'anticrénelage
+  for (const { q } of faces) for (const [i, k] of [[2, 1], [3, 0]]) { const dx = q[i][0] - q[k][0], dy = q[i][1] - q[k][1], n = Math.hypot(dx, dy) || 1; q[i] = [q[i][0] + .55 * dx / n, q[i][1] + .55 * dy / n, q[i][2]]; }
+  faces.sort((p, q) => p.d - q.d);
+  const teinte = (l, al) => `rgba(${Math.round(120 + 125 * l)},${Math.round(58 + 90 * l)},${Math.round(28 + 62 * l)},${al})`;
+  const lignes = (g, al) => { x.lineWidth = g; for (let j = 0; j < 4; j++) { x.beginPath(); an.forEach((p, i) => i ? x.lineTo(p[j][0], p[j][1]) : x.moveTo(p[j][0], p[j][1])); x.strokeStyle = `rgba(255,190,145,${al})`; x.stroke(); } };
+  for (const f of faces) if (f.av > 0) poly(f.q, teinte(f.l * .7, .95));
+  // champ sur l'axe
+  const am = .62 * a, c = Math.cos(wt * RAD), s = Math.sin(wt * RAD), haut = [];
+  x.lineWidth = 2;
+  for (const [z, xr, xi, yr, yi] of ORI.axe) {
+    const X = am * (xr * c - xi * s) / ORI.mx, Y = am * (yr * c - yi * s) / ORI.mx, p = pr(0, 0, z), q = pr(X, Y, z); haut.push(q);
+    x.strokeStyle = 'rgba(120,225,240,.8)'; x.beginPath(); x.moveTo(p[0], p[1]); x.lineTo(q[0], q[1]); x.stroke();
+  }
+  for (const f of faces) if (f.av <= 0) poly(f.q, teinte(f.l, .3));
+  lignes(1.6, .85);
+  x.strokeStyle = '#a9f0fa'; x.lineWidth = 3; x.lineJoin = 'round'; x.beginPath(); haut.forEach((p, i) => i ? x.lineTo(p[0], p[1]) : x.moveTo(p[0], p[1])); x.stroke();
+  const cadre = (Z, col, g) => { x.beginPath(); K.forEach(([u, v], i) => { const p = coin(u, v, Z); i ? x.lineTo(p[0], p[1]) : x.moveTo(p[0], p[1]); }); x.closePath(); x.strokeStyle = col; x.lineWidth = g; x.stroke(); };
+  for (const Z of [-ac, 0, L, L + ac]) cadre(Z, 'rgba(255,214,184,.95)', 2);
+  cadre(Math.max(-ac, Math.min(L + ac, zc * L)), '#fff', 3.5);
+  x.font = '600 14px Archivo,"Segoe UI",sans-serif'; x.fillStyle = '#eceeef'; x.textAlign = 'center';
+  const bas = Z => Math.min(h - 10, Math.max(...K.map(([u, v]) => coin(u, v, Z)[1])) + 24);
+  x.fillText('Entrée', pr(0, 0, -ac)[0], bas(-ac)); x.fillText('Sortie', pr(0, 0, L + ac)[0], bas(L + ac));
+  $('wt-t').textContent = fr(wt % 360, 0) + '°'; $('wt').value = wt % 360; $('zc-t').textContent = `z = ${fr(zc * L)} mm`;
+}
+function coupe() {
+  if (!ORI) return;
+  const [x, w, h] = toile($('sec')), o = P.o, z = zc * o.L; let q = P.champ[0], i = 0;
+  while (i < P.champ.length - 2 && P.champ[i + 1].z < z) i++;
+  { const A = P.champ[i], B = P.champ[i + 1], t = Math.max(0, Math.min(1, (z - A.z) / (B.z - A.z))), m = k => A[k].map((v, j) => v + t * (B[k][j] - v)); q = { r: m('r'), i: m('i'), phi: o.th * M.loi(zc, o.type, .3) }; }
+  const [ur, ui, vr, vi] = auCentre(q); let ph = -.5 * Math.atan2(2 * (ur * ui + vr * vi), ur * ur - ui * ui + vr * vr - vi * vi);
+  if (vr * Math.cos(ph) - vi * Math.sin(ph) < 0) ph += Math.PI;
+  const A = P.modes.map((m, j) => q.r[j] * Math.cos(ph) - q.i[j] * Math.sin(ph));
+  const F = (u, v) => { let p = 0, r = 0; P.modes.forEach((m, j) => { const c = M.champ(m, u, v, o.a, o.b); p += c[0] * A[j]; r += c[1] * A[j]; }); return [p / ORI.mx, r / ORI.mx]; };
+  const s = Math.min(w, h) * .9 / Math.hypot(o.a, o.b), W = o.a * s, H = o.b * s, nx = 48, ny = 22, im = document.createElement('canvas'); im.width = nx; im.height = ny;
+  const ix = im.getContext('2d'), da = ix.createImageData(nx, ny), rgb = k => css(k).match(/[\d.]+/g).map(Number), c0 = rgb('bg'), c1 = rgb('cu');
+  for (let j = 0; j < ny; j++) for (let k = 0; k < nx; k++) { const e = F(((k + .5) / nx - .5) * o.a, (.5 - (j + .5) / ny) * o.b), t = Math.min(1, Math.hypot(...e)) * .85, l = 4 * (j * nx + k); for (let n = 0; n < 3; n++) da.data[l + n] = c0[n] + t * (c1[n] - c0[n]); da.data[l + 3] = 255; }
+  ix.putImageData(da, 0, 0);
+  x.save(); x.translate(w / 2, h / 2); x.rotate(-q.phi); x.imageSmoothingEnabled = true; x.drawImage(im, -W / 2, -H / 2, W, H);
+  x.strokeStyle = x.fillStyle = css('ink'); x.lineWidth = 3; x.strokeRect(-W / 2, -H / 2, W, H); x.lineWidth = 1.8;
+  for (let j = 0; j < 3; j++) for (let k = 0; k < 9; k++) {
+    const u = (k / 8 - .5) * .84, v = (j / 2 - .5) * .62, e = F(u * o.a, v * o.b), n = Math.hypot(...e); if (n < .06) continue;
+    const l = H * .22 * n, X = u * W, Y = -v * H, dx = e[0] / n, dy = -e[1] / n, t = Math.min(7, l * .7); x.beginPath(); x.moveTo(X - dx * l / 2, Y - dy * l / 2); x.lineTo(X + dx * l / 2, Y + dy * l / 2); x.stroke();
+    const px = X + dx * (l / 2 + 2), py = Y + dy * (l / 2 + 2); x.beginPath(); x.moveTo(px, py); x.lineTo(px - dx * t - dy * t * .5, py - dy * t + dx * t * .5); x.lineTo(px - dx * t + dy * t * .5, py - dy * t - dx * t * .5); x.fill();
+  }
+  x.restore(); x.font = '600 15px Archivo,"Segoe UI",sans-serif'; x.fillStyle = css('ink'); x.fillText(`Section à ${fr(q.phi / RAD, 0)}°`, 4, 18);
+}
+{ let g = null; const c = $('g3');
+  c.onpointerdown = e => { g = [e.clientX, e.clientY, az, el]; c.setPointerCapture(e.pointerId); };
+  c.onpointermove = e => { if (!g) return; az = g[2] + (e.clientX - g[0]) * .008; el = Math.max(-1.2, Math.min(1.2, g[3] + (e.clientY - g[1]) * .008)); scene(); };
+  c.onpointerup = c.onpointercancel = () => g = null; }
+$('jouer').onclick = () => { joue = !joue; bouton(); if (joue) requestAnimationFrame(anim); };
+const bouton = () => $('jouer').textContent = joue ? 'Pause' : 'Animer';
+$('wt').oninput = e => { joue = false; bouton(); wt = +e.target.value; scene(); };
+$('zc').oninput = e => { zc = +e.target.value; scene(); coupe(); };
+let t0 = 0;
+function anim(t) { if (!joue) { t0 = 0; return; } if (vue === 'champ' && t - t0 > 30) { if (t0) wt = (wt + Math.min(80, t - t0) * .11) % 360; t0 = t; scene(); } requestAnimationFrame(anim); }
+
+/* --- graphiques SVG --- */
+function pas(a, b, n) { const r = (b - a) / n, p = 10 ** Math.floor(Math.log10(r)), m = r / p; return (m < 1.5 ? 1 : m < 3.5 ? 2 : m < 7.5 ? 5 : 10) * p; }
+function courbe(id, g) {
+  const s = $(id), w = s.clientWidth; if (!w) return;
+  const h = +s.getAttribute('height'), ml = 56, mr = 14, mt = 20, mb = 42, tous = g.s.flatMap(q => q.y), x0 = g.x[0], x1 = g.x[g.x.length - 1];
+  let y0 = g.y0 ?? Math.min(...tous), y1 = g.y1 ?? Math.max(...tous); if (g.cible !== undefined) { y1 = Math.max(y1, g.cible + 4); } if (y1 - y0 < 1e-9) { y1 += 1e-3; y0 -= 1e-3; }
+  const X = v => ml + (v - x0) / (x1 - x0) * (w - ml - mr), Y = v => mt + (y1 - v) / (y1 - y0) * (h - mt - mb), py = pas(y0, y1, h / 60), px = pas(x0, x1, w / 90), dec = p => Math.max(0, -Math.floor(Math.log10(p) + 1e-9));
+  let o = '';
+  if (g.zone) o += `<rect x="${X(g.zone[0])}" y="${mt}" width="${X(g.zone[1]) - X(g.zone[0])}" height="${h - mt - mb}" fill="var(--plane)"/>`;
+  for (let v = Math.ceil(y0 / py - 1e-9) * py; v <= y1 + 1e-9; v += py) o += `<line x1="${ml}" x2="${w - mr}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text x="${ml - 8}" y="${Y(v) + 4}" text-anchor="end">${fr(Math.abs(v) < 1e-9 ? 0 : v, dec(py))}</text>`;
+  for (let v = Math.ceil(x0 / px - 1e-9) * px; v <= x1 + 1e-9; v += px) o += `<text x="${X(v)}" y="${h - mb + 18}" text-anchor="middle">${fr(Math.abs(v) < 1e-9 ? 0 : v, dec(px))}</text>`;
+  for (const v of g.rep || []) if (v < x1) o += `<line x1="${X(v)}" x2="${X(v)}" y1="${mt}" y2="${h - mb}" stroke="var(--mut)" stroke-width="1" opacity=".5"/>`;
+  o += `<text x="${(ml + w - mr) / 2}" y="${h - 4}" text-anchor="middle">${g.tx}</text>` + (g.ty ? `<text x="4" y="11">${g.ty}</text>` : '');
+  if (g.cible !== undefined && g.cible > y0) o += `<line x1="${ml}" x2="${w - mr}" y1="${Y(g.cible)}" y2="${Y(g.cible)}" stroke="var(--ink)" stroke-dasharray="6 4"/><text x="${w - mr}" y="${Y(g.cible) - 6}" text-anchor="end" style="fill:var(--ink)">Objectif ${fr(g.cible, 0)} dB</text>`;
+  for (const q of g.s) o += `<polyline fill="none" stroke="${q.c}" stroke-width="2.2" stroke-linejoin="round" ${q.d ? 'stroke-dasharray="3 4"' : ''} points="${q.y.map((v, i) => X(g.x[i]).toFixed(1) + ',' + Y(Math.max(y0, Math.min(y1, v))).toFixed(1)).join(' ')}"/>`;
+  for (const [v, t] of g.m || []) if (v >= x0 && v <= x1) o += `<line x1="${X(v)}" x2="${X(v)}" y1="${mt}" y2="${h - mb}" stroke="var(--ink)" stroke-width="1.5"/>` + (t ? `<text x="${X(v) + (X(v) > w * .75 ? -6 : 6)}" y="${h - mb - 8}" text-anchor="${X(v) > w * .75 ? 'end' : 'start'}" style="fill:var(--ink)">${t}</text>` : '');
+  s.innerHTML = o + `<line class="cur" y1="${mt}" y2="${h - mb}" stroke="var(--mut)" visibility="hidden"/>`;
+  const cur = s.querySelector('.cur'), idx = e => { const r = s.getBoundingClientRect(), v = x0 + (e.clientX - r.left - ml) / (w - ml - mr) * (x1 - x0); let i = 0; g.x.forEach((q, j) => { if (Math.abs(q - v) < Math.abs(g.x[i] - v)) i = j; }); return i; };
+  s.onpointermove = e => { const i = idx(e); cur.setAttribute('x1', X(g.x[i])); cur.setAttribute('x2', X(g.x[i])); cur.setAttribute('visibility', 'visible'); bulle(e, `${fr(g.x[i], g.nx ?? 2)} ${g.u || ''}` + g.s.map(q => `<br>${q.n ? q.n + ' : ' : ''}${fr(q.y[i], g.ny ?? 1)} ${g.uy || ''}`).join('')); };
+  s.onpointerleave = () => { cur.setAttribute('visibility', 'hidden'); $('tip').style.display = 'none'; };
+  s.style.cursor = g.clic ? 'pointer' : ''; s.onclick = g.clic ? e => g.clic(g.x[idx(e)]) : null;
+}
+function bulle(e, t) { const b = $('tip'); b.innerHTML = t; b.style.display = 'block'; b.style.left = Math.min(innerWidth - b.offsetWidth - 8, e.clientX + 14) + 'px'; b.style.top = Math.max(4, e.clientY - b.offsetHeight - 10) + 'px'; }
+const leg = (id, l) => $(id).innerHTML = l.map(q => `<span><i style="border-color:${q.c};${q.d ? 'border-top-style:dotted' : ''}"></i>${q.n}</span>`).join('');
+const CU = 'var(--cu)', PE = 'var(--pe)', INK = 'var(--mut)';
+const unwrap = p => { let k = 0; return p.map((v, i) => { if (i && v - p[i - 1] > 180) k -= 360; if (i && v - p[i - 1] < -180) k += 360; return v + k; }); };
+function tracerOri() {
+  if (!ORI) return; const x = P.champ.map(q => q.z * 1e3), L = P.o.L * 1e3, s = [{ y: ORI.pol, c: CU, n: 'Champ E' }, { y: P.champ.map(q => q.phi / RAD), c: PE, n: 'Section', d: 1 }];
+  leg('l-ori', s); courbe('c-ori', { x, s, zone: [0, L], tx: 'z (mm)', ty: 'Angle (°)', uy: '°', u: 'mm', nx: 1 });
+  courbe('c-ell', { x, s: [{ y: ORI.ell, c: CU }], zone: [0, L], tx: 'z (mm), zone grisée : torsade', ty: 'Ellipticité (°)', uy: '°', u: 'mm', nx: 1 });
+}
+function matrice() {
+  if (!P) return; const z = c => `${fr(Math.hypot(c.r, c.i), 5)} ∠ ${fr(Math.atan2(c.i, c.r) / RAD)}°`;
+  $('t-mat').textContent = `Matrice S à ${fr(E.f, 2)} GHz`;
+  $('mats').innerHTML = `<tr><th></th><th>Onde entrant au port 1</th><th>Onde entrant au port 2</th></tr><tr><th>Port 1</th><td>${z(P.s11)}</td><td>${z(P.s21)}</td></tr><tr><th>Port 2</th><td>${z(P.s21)}</td><td>${z(P.s11)}</td></tr>`;
+}
+function tracerFreq() {
+  if (vue !== 'freq' || D.freq?.cle !== cle()) return; const x = D.freq.x.map(f => f / 1e9), r = D.freq.r, c = { x, tx: 'Fréquence (GHz)', u: 'GHz', m: [[E.f]] }, y = r.map(q => Math.max(-90, M.dB(q.s11)));
+  courbe('c-s11', { ...c, s: [{ y, c: CU }], ty: '|S₁₁| (dB)', uy: 'dB', cible: E.cible, clic: f => regler('f', +f.toFixed(2)) });
+  courbe('c-s21', { ...c, s: [{ y: r.map(q => M.dB(q.s21)), c: CU }], ty: '|S₂₁| (dB)', uy: 'dB', ny: 4 });
+  courbe('c-ph', { ...c, s: [{ y: unwrap(r.map(q => Math.atan2(q.s21.i, q.s21.r) / RAD)), c: CU }], ty: 'Phase (°)', uy: '°' }); matrice();
+}
+function tracerEtude() {
+  if (vue !== 'etude') return; const lg = G().lg * 1e3;
+  if (D.L) courbe('c-L', { x: D.L.x.map(v => v * 1e3), s: [{ y: D.L.r.map(v => Math.max(-90, v)), c: CU }], tx: 'Longueur L (mm)', ty: '|S₁₁| (dB)', uy: 'dB', u: 'mm', nx: 1, cible: E.cible, m: [[E.L, `L = ${fr(E.L)} mm`]], rep: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].map(n => n * lg / 2), clic: v => regler('L', +v.toFixed(1)) });
+  if (D.th) courbe('c-th', { x: D.th.x.map(v => v / RAD), s: [{ y: D.th.r.map(v => Math.max(-90, v)), c: CU }], tx: 'Angle θ (°)', ty: '|S₁₁| (dB)', uy: 'dB', u: '°', nx: 0, cible: E.cible, m: [[E.th]], clic: v => regler('th', Math.round(v)) });
+  const x = M.lin(0, 180, 91), s = [{ y: x.map(t => 100 * Math.cos(t * RAD) ** 2), c: PE, n: "Parallèle à l'entrée" }, { y: x.map(t => 100 * Math.sin(t * RAD) ** 2), c: CU, n: 'Perpendiculaire' }];
+  leg('l-pol', s); courbe('c-pol', { x, s, tx: 'Angle θ (°)', ty: 'Puissance (%)', uy: '%', u: '°', nx: 0, m: [[E.th]] });
+}
+function tracerCarte() {
+  const d = D.carte; if (!d || vue !== 'etude') return; const c = $('carte'), [x, w, h] = toile(c), ml = 56, mb = 40, mt = 8, mr = 14, W = w - ml - mr, H = h - mt - mb, nx = d.x.length, ny = d.y.length;
+  const im = document.createElement('canvas'); im.width = nx; im.height = ny; const ix = im.getContext('2d'), da = ix.createImageData(nx, ny), rgb = k => css(k).match(/[\d.]+/g).map(Number), a = rgb('bg'), b = rgb('cu');
+  d.r.forEach((l, j) => l.forEach((v, i) => { const t = Math.max(0, Math.min(1, (v + 65) / 55)), k = 4 * ((ny - 1 - j) * nx + i); for (let n = 0; n < 3; n++) da.data[k + n] = a[n] + t * (b[n] - a[n]); da.data[k + 3] = 255; }));
+  ix.putImageData(da, 0, 0); x.drawImage(im, ml, mt, W, H); x.strokeStyle = css('mut'); x.strokeRect(ml, mt, W, H);
+  const L0 = d.x[0] * 1e3, L1 = d.x[nx - 1] * 1e3, X = v => ml + (v - L0) / (L1 - L0) * W, Y = v => mt + (180 - v) / 175 * H; x.font = '13px Archivo,"Segoe UI",sans-serif'; x.fillStyle = css('mut'); x.textAlign = 'right';
+  for (const t of [45, 90, 135, 180]) x.fillText(t + '°', ml - 8, Y(t) + 5); x.textAlign = 'center'; const p = pas(L0, L1, W / 90); for (let v = Math.ceil(L0 / p) * p; v <= L1; v += p) x.fillText(fr(v, 0), X(v), h - mb + 17); x.fillText('Longueur L (mm)', ml + W / 2, h - 4);
+  if (E.th >= 5) { x.beginPath(); x.arc(X(E.L), Y(E.th), 8, 0, 7); x.lineWidth = 3; x.strokeStyle = css('ink'); x.stroke(); }
+  const pt = e => { const r = c.getBoundingClientRect(); return [L0 + (e.clientX - r.left - ml) / W * (L1 - L0), 180 - (e.clientY - r.top - mt) / H * 175]; }, dans = ([l, t]) => l >= L0 && l <= L1 && t >= 5 && t <= 180;
+  c.onpointermove = e => { const q = pt(e); if (!dans(q)) return $('tip').style.display = 'none'; const v = d.r[Math.round((q[1] - 5) / 175 * (ny - 1))][Math.round((q[0] - L0) / (L1 - L0) * (nx - 1))]; bulle(e, `L ${fr(q[0])} mm, θ ${fr(q[1], 0)}°<br>${fr(v)} dB`); };
+  c.onpointerleave = () => $('tip').style.display = 'none'; c.onclick = e => { const q = pt(e); if (dans(q)) { E.th = Math.round(q[1]); regler('L', +q[0].toFixed(1)); } };
+}
+function tracerModes() {
+  const g = G(), a = E.a / 1e3, b = E.b / 1e3;
+  $('gd').innerHTML = `<tr><th>Coupure TE₁₀</th><th>Longueur d'onde guidée</th><th>Impédance</th><th>Constante de phase</th><th>Taux de torsion</th><th>Inclinaison des arêtes</th></tr><tr><td>${fr(g.fc / 1e9, 2)} GHz</td><td>${fr(g.lg * 1e3, 2)} mm</td><td>${fr(g.Z)} Ω</td><td>${fr(g.beta)} rad/m</td><td>${fr(E.th / E.L, 2)} °/mm</td><td>${fr(arete())}°</td></tr>`;
+  const l = []; for (let m = 0; m < 5; m++) for (let n = 0; n < 3; n++) if (m + n) for (const t of m && n ? ['TE', 'TM'] : ['TE']) l.push([M.coupure(m, n, a, b) / 1e9, t, m, n]);
+  $('tm').innerHTML = '<tr><th>Mode</th><th>Coupure (GHz)</th><th>État</th><th>Couplé</th></tr>' + l.sort((p, q) => p[0] - q[0]).slice(0, 8).map(([f, t, m, n]) => `<tr><td>${t}<sub>${m}${n}</sub></td><td>${fr(f, 3)}</td><td>${f < E.f ? 'Propagé' : 'Évanescent'}</td><td>${m === 1 && !n ? '—' : (m + n) % 2 ? 'Oui' : 'Non'}</td></tr>`).join('');
+  const f = M.lin(g.fc * 1.03, fc2() * 1e9, 90), q = f.map(v => M.guide(v, a, b)), c = { x: f.map(v => v / 1e9), tx: 'Fréquence (GHz)', u: 'GHz', m: [[E.f]] };
+  courbe('c-lg', { ...c, s: [{ y: q.map(v => v.lg * 1e3), c: CU }], ty: 'λg (mm)', uy: 'mm' }); courbe('c-z', { ...c, s: [{ y: q.map(v => v.Z), c: CU }], ty: 'Z (Ω)', uy: 'Ω' });
+  if (!P) return;
+  const A = P.modes.map((m, i) => [m.nom, P.champ.map(k => Math.hypot(k.r[i], k.i[i]))]).slice(1).sort((p, r) => Math.max(...r[1]) - Math.max(...p[1])).slice(0, 2), s = A.map(([n, y], i) => ({ n, y, c: [CU, PE][i] }));
+  leg('l-mod', s); courbe('c-mod', { x: P.champ.map(k => k.z * 1e3), s, y0: 0, zone: [0, P.o.L * 1e3], tx: 'z (mm), zone grisée : torsade', ty: 'Amplitude relative au TE₁₀', u: 'mm', nx: 1, ny: 3 });
+}
+$('go').onclick = () => {
+  if (!E.th) { $('ores').textContent = 'Choisissez un angle non nul.'; return; }
+  const [x, y] = bande(), f = E.f, r = E.bo === 'b' ? [x, y] : E.bo === '5' ? [Math.max(.95 * f, G().fc / 1e9 * 1.03), Math.min(1.05 * f, fc2() * .985)] : [f, f];
+  $('ores').textContent = 'Calcul en cours…'; $('appl').hidden = true; $('to').innerHTML = '';
+  demander({ k: 'opt', o: obj(), f: f * 1e9, f1: r[0] * 1e9, f2: r[1] * 1e9, cible: E.cible, L1: .01, L2: .11, pente: E.pm * RAD, bande: M.lin(x, y, 43).map(v => v * 1e9), av: { ...E }, d11: P && M.dB(P.s11), p11: pireBande(), ar: arete() });
+};
+function tracerOpt() {
+  const d = D.opt; if (!d || vue !== 'opt') return; const { r } = d, s = r.sol && r.sol * 1e3, o = d.o;
+  courbe('c-opt', { x: r.Ls.map(v => v * 1e3), s: [{ y: r.crit.map(v => Math.max(-90, v)), c: CU }], tx: 'Longueur L (mm)', ty: 'Pire |S₁₁| dans la bande (dB)', uy: 'dB', u: 'mm', nx: 0, cible: d.cible, m: s ? [[s, `Optimale : ${fr(s)} mm`]] : [] });
+  $('ores').textContent = s ? `Longueur minimale : ${fr(s)} mm` : 'Aucune longueur entre 10 et 110 mm ne convient. Assouplissez l\'objectif ou l\'inclinaison.';
+  $('appl').hidden = !s; $('to').innerHTML = s ? `<tr><th>Angle ${fr(d.av.th, 0)}°, objectif ${fr(d.cible, 0)} dB</th><th>Réglage de départ</th><th>Après optimisation</th></tr>` + [['Longueur', fr(o.L * 1e3) + ' mm', fr(s) + ' mm'], [`|S₁₁| à ${fr(d.av.f, 2)} GHz`, d.d11 === null ? '—' : db(d.d11), db(r.f0)], ['Pire |S₁₁|, bande usuelle', d.p11 === null ? '—' : db(d.p11), db(r.pire)], ['Inclinaison des arêtes', fr(d.ar) + '°', fr(M.pente(o.a, o.b, M.crete(o.type, .3) * o.th / r.sol) / RAD) + '°']].map(l => `<tr><td>${l.join('</td><td>')}</td></tr>`).join('') : '';
+}
+$('appl').onclick = () => regler('L', +(D.opt.r.sol * 1e3).toFixed(1));
+async function copier(t) { let ok = true; try { await navigator.clipboard.writeText(t); } catch { const a = document.createElement('textarea'); a.value = t; document.body.append(a); a.select(); ok = document.execCommand('copy'); a.remove(); } $('cop').textContent = ok ? 'Copié.' : 'La copie a été refusée par le navigateur.'; }
+const ang = c => Math.atan2(c.i, c.r) / RAD;
+$('csv').onclick = () => D.freq && copier('f_GHz;S11_dB;S11_deg;S21_dB;S21_deg\n' + D.freq.x.map((f, i) => { const q = D.freq.r[i]; return [f / 1e9, M.dB(q.s11), ang(q.s11), M.dB(q.s21), ang(q.s21)].map(v => v.toFixed(5)).join(';'); }).join('\n'));
+$('s2p').onclick = () => D.freq && copier(`! Torsade a=${E.a} mm b=${E.b} mm L=${E.L} mm theta=${E.th} deg\n# GHz S RI R 50\n` + D.freq.x.map((f, i) => { const { s11: p, s21: q } = D.freq.r[i]; return [f / 1e9, ...[p, q, q, p].flatMap(c => [c.r, c.i])].map(v => v.toFixed(8)).join(' '); }).join('\n'));
+function tracer() { ({ champ: () => { scene(); coupe(); tracerOri(); }, freq: tracerFreq, etude: () => { tracerEtude(); tracerCarte(); }, modes: tracerModes, opt: tracerOpt })[vue]?.(); }
+let att = 0; const ro = new ResizeObserver(() => { cancelAnimationFrame(att); att = requestAnimationFrame(tracer); }); ro.observe(document.querySelector('main'));
+new MutationObserver(tracer).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+matchMedia('(prefers-color-scheme:dark)').addEventListener('change', tracer);
+function demarrer(d) {
+  try { d = d?.E ? d : JSON.parse(localStorage.torsade || '{}'); } catch { d = {}; }
+  for (const k in DEF) if (d?.E && typeof d.E[k] === typeof DEF[k]) E[k] = d.E[k];
+  if (!GUIDES[E.guide]) E.guide = 'Personnalisé';
+  if (VUES.some(v => v[0] === d?.vue)) vue = d.vue;
+  aller(); maj(); bouton(); if (joue) requestAnimationFrame(anim);
+}
+const hot = window.claude?.hot; hot?.snapshot?.(etatJ); hot?.ready ? hot.ready(demarrer) : demarrer(hot?.data);
+}</script></body></html>
